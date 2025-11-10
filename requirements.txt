@@ -1,4 +1,6 @@
-fastapi
-uvicorn
-google-cloud-firestore
-google-generativeai
+fastapi==0.115.0
+uvicorn==0.30.0
+google-cloud-firestore==2.16.0
+google-generativeai==0.7.2
+pydantic==2.9.2
+python-dotenv==1.0.1
