@@ -25,11 +25,11 @@ class Respuesta(BaseModel):
 # ---------- ENDPOINT PARA EVALUAR RESPUESTA ----------
 @app.post("/evaluar")
 def evaluar_respuesta(respuesta: Respuesta):
-    # 1️⃣ Recuperar respuesta del usuario
+    # Recuperar respuesta del usuario
     user_code = respuesta.codigo
     leccion_id = respuesta.leccion_id
 
-    # 2️⃣ Definir respuesta esperada (podrías luego leer esto de Firestore o un JSON)
+    # Definir respuesta esperada 
     respuestas_correctas = {
         "decisiones_de_fuego": """
 def decisiones_de_fuego(temp):
@@ -54,7 +54,7 @@ for i, tarea in enumerate(tareas, 1):
 
     respuesta_correcta = respuestas_correctas.get(leccion_id, "")
 
-    # 3️⃣ Pedir a Gemini que compare y corrija
+    # Pedir a Gemini que compare y corrija
     prompt = f"""
 Eres un profesor amable que corrige ejercicios de programación en Python.
 Analiza el siguiente código del estudiante y compáralo con la respuesta correcta.
@@ -77,7 +77,7 @@ Responde en formato JSON con las claves: correcto (true/false), retroalimentacio
     respuesta_ai = model.generate_content(prompt)
     texto = respuesta_ai.text.strip()
 
-    # 4️⃣ Guardar feedback en Firestore
+    # Guardar feedback en Firestore
     feedback_doc = {
         "user_id": respuesta.user_id,
         "leccion_id": leccion_id,
@@ -86,7 +86,7 @@ Responde en formato JSON con las claves: correcto (true/false), retroalimentacio
     }
     db.collection("feedback_lecciones").add(feedback_doc)
 
-    # 5️⃣ Si el código fue correcto, actualiza progreso del usuario
+    # Si el código fue correcto, actualiza progreso del usuario
     if '"correcto": true' in texto.lower():
         progreso_ref = db.collection("progreso_usuarios").document(respuesta.user_id)
         progreso_ref.set({"lecciones_completadas": firestore.Increment(1)}, merge=True)
